@@ -1,0 +1,11 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+psycopg[binary]==3.2.4
+pgvector==0.3.6
+python-multipart==0.0.20
+httpx==0.28.1
+yt-dlp[curl-cffi]
+yt-dlp-threads
+faster-whisper==1.1.1
+rapidocr-onnxruntime==1.4.4
+fastembed==0.5.1

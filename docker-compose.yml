@@ -1,0 +1,54 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: reelearn-db
+    environment:
+      POSTGRES_USER: reelearn
+      POSTGRES_PASSWORD: reelearn_local_password
+      POSTGRES_DB: reelearn
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reelearn -d reelearn"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+    container_name: reelearn-api
+    environment:
+      DATABASE_URL: postgresql://reelearn:reelearn_local_password@db:5432/reelearn
+      MEDIA_DIR: /app/media
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_VISION_MODEL: ${OPENROUTER_VISION_MODEL:-qwen/qwen2.5-vl-32b-instruct:free}
+      OLLAMA_URL: http://host.docker.internal:11434
+      OLLAMA_VISION_MODEL: moondream
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - ./data/media:/app/media
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    image: node:20-alpine
+    container_name: reelearn-frontend
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0 --port 5173"
+    environment:
+      VITE_API_PROXY: http://api:8000
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+    depends_on:
+      - api

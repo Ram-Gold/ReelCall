@@ -1,0 +1,17 @@
+# Environment & secrets
+.env
+
+# Local Docker data (Postgres & downloaded Reels/frames)
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Local learning notes
+.vibe-wise/
